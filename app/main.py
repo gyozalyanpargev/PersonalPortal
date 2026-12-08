@@ -1,4 +1,6 @@
 import json
+import uvicorn
+from pathlib import Path
 from datetime import date, datetime
 from fastapi import FastAPI, Depends, HTTPException, Request, Query
 from fastapi.responses import HTMLResponse
@@ -29,7 +31,9 @@ from app.services import (
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Личный календарь и новости")
-templates = Jinja2Templates(directory="templates")
+BASE_DIR = Path(__file__).resolve().parent.parent
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
 
 
 def _validate_iso_date(date_str: str) -> str:
@@ -231,3 +235,5 @@ def api_reset_news(db: Session = Depends(get_db)):
     prof = ensure_profile(db)
     reset_news_adaptation(db, prof)
     return {"ok": True, "message": "Параметры адаптации новостей сброшены."}
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8000)
