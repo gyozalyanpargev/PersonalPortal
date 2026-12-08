@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный портал — Календарь, привычки и новости</title>
+    <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #19243e;
+      --border: #273654;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .page {
+      max-width: 1480px;
+      height: 100vh;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px;
+      flex-shrink: 0;
+    }
+    .topbar h1 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pill-fun { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+    .pill-green { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .bento-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 330px 340px 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 1150px) {
+      body { height: auto; overflow: auto; }
+      .page { height: auto; }
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .news-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+    .col-stack {
+      display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding-right: 2px;
+    }
+    .tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .news-col {
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .tile-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(39, 54, 84, 0.8);
+      flex-shrink: 0;
+    }
+    .tile-header h2 { margin: 0; font-size: 0.94rem; display: flex; align-items: center; gap: 6px; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    input, select {
+      width: 100%; background: #0b1120; border: 1px solid var(--border); color: var(--text);
+      padding: 5px 8px; border-radius: 7px; font-size: 0.8rem;
+    }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: #1e2d4a; color: var(--text);
+      padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; transition: 0.15s;
+    }
+    button:hover { filter: brightness(1.14); }
+    .btn-accent { background: #0284c7; border-color: #38bdf8; }
+    .btn-green { background: #15803d; border-color: #22c55e; }
+    .btn-purple { background: #7e22ce; border-color: #a855f7; }
+    .btn-amber { background: #b45309; border-color: #f59e0b; }
+    .btn-sm { padding: 3px 8px; font-size: 0.72rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .chip {
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; cursor: pointer;
+      border: 1px solid var(--border); background: #0f172a; color: var(--muted); user-select: none;
+    }
+    .chip.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+    .cal-dow { font-size: 0.68rem; color: var(--muted); padding-bottom: 2px; }
+    .cal-day {
+      padding: 4px 2px; border-radius: 6px; font-size: 0.76rem; cursor: pointer;
+      background: #0f172a; border: 1px solid transparent; position: relative;
+    }
+    .cal-day:hover { border-color: var(--accent); }
+    .cal-day.selected { background: #0284c7; color: #fff; font-weight: 700; border-color: #7dd3fc; }
+    .cal-day.has-done::after {
+      content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 4px; border-radius: 50%; background: var(--green);
+    }
+    .habit-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; margin-bottom: 6px;
+    }
+    .habit-item.done { border-color: rgba(34, 197, 94, 0.5); background: rgba(21, 128, 61, 0.14); }
+    .fun-box {
+      background: var(--card-2); border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 8px; padding: 7px 10px; margin-bottom: 7px;
+    }
+    .disclaimer {
+      font-size: 0.7rem; color: #d8b4fe; background: rgba(168, 85, 247, 0.12);
+      border: 1px dashed rgba(168, 85, 247, 0.45); border-radius: 7px; padding: 5px 8px; margin-bottom: 7px;
+    }
+    .news-cards {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .news-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    }
+    .news-card a { color: #f8fafc; text-decoration: none; font-weight: 700; font-size: 0.84rem; }
+    .news-card a:hover { color: var(--accent); text-decoration: underline; }
+    .reason-tag {
+      font-size: 0.7rem; color: #7dd3fc; background: rgba(56, 189, 248, 0.1);
+      border-radius: 6px; padding: 4px 7px; border-left: 3px solid var(--accent);
+    }
+    .alert-err {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5; border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; margin-bottom: 8px; flex-shrink: 0;
+    }
+    #toast {
+      position: fixed; bottom: 14px; right: 14px; z-index: 99; display: none;
+      background: #0f172a; border: 1px solid var(--accent); color: #fff;
+      padding: 8px 13px; border-radius: 9px; font-size: 0.82rem; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+  <div class="page">
+    <div class="topbar">
+      <h1>📰 Личный портал <span id="topUserBadge" class="pill">Профиль</span> <span id="topDateBadge" class="pill pill-green">Дата</span></h1>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-accent" onclick="loadDashboard(true)">🔄 Обновить новости</button>
+        <button class="btn-amber" onclick="resetAdaptation()">↺ Сбросить адаптацию ленты</button>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+      <div class="col-stack">
+        <div class="tile">
+          <div class="tile-header">
+            <h2>👤 Профиль и интересы</h2>
+            <span id="zodiacBadge" class="pill">—</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label>Ваше имя</label>
+              <input type="text" id="profName" />
+            </div>
+            <div>
+              <label>Дата рождения</label>
+              <input type="date" id="profBirth" />
+            </div>
+          </div>
+          <div id="ageSummary" style="font-size:0.82rem; color:var(--accent); margin-bottom:8px; font-weight:600;"></div>
+          <label>Выберите интересы (влияют на порядок новостей):</label>
+          <div id="interestChips" class="chips"></div>
+          <button class="btn-accent" style="width:100%; margin-top:10px;" onclick="saveProfile()">💾 Сохранить и пересчитать ленту</button>
+        </div>
+
+        <div class="tile">
+          <div class="tile-header">
+            <h2>🎲 Развлечения на день</h2>
+            <span class="pill pill-fun">Развлекательный блок</span>
+          </div>
+          <div id="funDisclaimer" class="disclaimer"></div>
+          <div class="fun-box">
+            <div style="font-size:0.75rem; color:var(--muted);">✨ Установка на <span id="funDateLbl"></span>:</div>
+            <div id="affirmationText" style="font-weight:600; font-size:0.88rem; margin-top:3px;"></div>
+          </div>
+          <div class="fun-box">
+            <div style="font-size:0.75rem; color:var(--muted);">🔮 Гороскоп дня:</div>
+            <div id="horoscopeText" style="font-size:0.83rem; margin-top:3px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <button class="btn-purple" onclick="drawTarot()">🃏 Карта Таро дня</button>
+            <button class="btn-accent" onclick="rollDice()">🎲 Бросить кубик</button>
+          </div>
+          <div id="funResultBox" class="fun-box" style="display:none; border-color:var(--accent);"></div>
+          <div id="funRulesBox" style="font-size:0.74rem; color:var(--muted); line-height:1.4;"></div>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="tile">
+          <div class="tile-header">
+            <h2>📅 Календарь</h2>
+            <button class="btn-sm" onclick="selectToday()">Сегодня</button>
+          </div>
+          <div class="cal-nav">
+            <button class="btn-sm" onclick="shiftMonth(-1)">◀</button>
+            <strong id="calMonthTitle" style="font-size:0.9rem;"></strong>
+            <button class="btn-sm" onclick="shiftMonth(1)">▶</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="tile">
+          <div class="tile-header">
+            <h2>✅ Привычки на <span id="habitDayLabel"></span></h2>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="newHabitTitle" placeholder="Новая привычка..." />
+            <select id="newHabitCat" style="width:120px;">
+              <option value="Здоровье">Здоровье</option>
+              <option value="Развитие">Развитие</option>
+              <option value="Режим">Режим</option>
+              <option value="Общее">Общее</option>
+            </select>
+            <button class="btn-green" onclick="addHabit()">+</button>
+          </div>
+          <div id="habitsList"></div>
+        </div>
+      </div>
+
+      <div class="tile news-col">
+        <div class="tile-header">
+          <h2>🗞 Персональная подборка реальных новостей</h2>
+          <span id="newsCountBadge" class="pill">Загрузка...</span>
+        </div>
+        <div id="adaptationSummary" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;"></div>
+        <div id="newsErrors"></div>
+        <div id="newsContainer" class="news-cards">
+          <div style="color:var(--muted); font-size:0.86rem;">⏳ Загружаем свежие новости из RSS-источников...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+   <script>
+    let selectedDate = new Date().toISOString().slice(0, 10);
+    let viewYear = Number(selectedDate.slice(0, 4));
+    let viewMonth = Number(selectedDate.slice(5, 7)) - 1;
+    let selectedInterests = [];
+    let calendarMarks = {};
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isErr ? 'var(--red)' : 'var(--accent)';
+      el.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Ошибка запроса');
+      return data;
+    }
+
+    async function loadDashboard(withNews = true) {
+      if (withNews) {
+        document.getElementById('newsCountBadge').textContent = 'Обновление...';
+      }
+      try {
+        const data = await api(`/api/dashboard?selected_date=${selectedDate}&include_news=${withNews}`);
+        renderDashboard(data);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function renderDashboard(data) {
+      const p = data.profile;
+      selectedDate = data.selected_date;
+      calendarMarks = data.calendar_marks || {};
+      selectedInterests = [...p.interests];
+
+      document.getElementById('topUserBadge').textContent = `${p.name} • ${p.age} лет`;
+      document.getElementById('topDateBadge').textContent = `День: ${selectedDate}`;
+      document.getElementById('zodiacBadge').textContent = p.zodiac;
+      document.getElementById('profName').value = p.name;
+      document.getElementById('profBirth').value = p.birth_date;
+      document.getElementById('ageSummary').textContent = `Возраст: ${p.age} лет | Знак зодиака: ${p.zodiac}`;
+
+      document.getElementById('interestChips').innerHTML = p.available_interests.map(tag => {
+        const act = selectedInterests.includes(tag) ? 'active' : '';
+        return `<span class="chip ${act}" onclick="toggleInterest('${tag}')">${tag}</span>`;
+      }).join('');
+
+      const ent = data.entertainment;
+      document.getElementById('funDisclaimer').textContent = ent.disclaimer;
+      document.getElementById('funDateLbl').textContent = selectedDate;
+      document.getElementById('affirmationText').textContent = ent.affirmation;
+      document.getElementById('horoscopeText').textContent = ent.horoscope;
+      document.getElementById('funRulesBox').innerHTML = `• ${ent.rules.tarot}<br/>• ${ent.rules.dice}`;
+
+      const resBox = document.getElementById('funResultBox');
+      if (ent.saved_tarot) {
+        resBox.style.display = 'block';
+        resBox.innerHTML = `<strong>🃏 Карта дня (${selectedDate}): ${ent.saved_tarot.title}</strong><div style="font-size:0.8rem;margin-top:2px;">${ent.saved_tarot.text}</div>`;
+      } else {
+        resBox.style.display = 'none';
+      }
+
+      document.getElementById('habitDayLabel').textContent = selectedDate;
+      renderCalendar();
+      renderHabits(data.habits);
+      if (data.news) renderNews(data.news);
+    }
+
+    function toggleInterest(tag) {
+      if (selectedInterests.includes(tag)) {
+        selectedInterests = selectedInterests.filter(t => t !== tag);
+      } else {
+        selectedInterests.push(tag);
+      }
+      document.querySelectorAll('#interestChips .chip').forEach(el => {
+        el.classList.toggle('active', selectedInterests.includes(el.textContent));
+      });
+    }
+
+    async function saveProfile() {
+      try {
+        const res = await api('/api/profile', 'POST', {
+          name: document.getElementById('profName').value,
+          birth_date: document.getElementById('profBirth').value,
+          interests: selectedInterests,
+        });
+        toast(res.message);
+        loadDashboard(true);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function renderCalendar() {
+      const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+      document.getElementById('calMonthTitle').textContent = `${months[viewMonth]} ${viewYear}`;
+      const dows = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const offset = (firstDay + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      for (let i = 0; i < offset; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const sel = iso === selectedDate ? 'selected' : '';
+        const dot = calendarMarks[iso] ? 'has-done' : '';
+        html += `<div class="cal-day ${sel} ${dot}" onclick="pickDate('${iso}')">${d}</div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function shiftMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function selectToday() {
+      selectedDate = new Date().toISOString().slice(0, 10);
+      viewYear = Number(selectedDate.slice(0, 4));
+      viewMonth = Number(selectedDate.slice(5, 7)) - 1;
+      loadDashboard(false);
+    }
+
+    function pickDate(iso) {
+      selectedDate = iso;
+      loadDashboard(false);
+    }
+
+    function renderHabits(habits) {
+      const box = document.getElementById('habitsList');
+      if (!habits.length) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:0.8rem;">Привычек пока нет. Добавьте первую выше!</div>`;
+        return;
+      }
+      box.innerHTML = habits.map(h => `
+        <div class="habit-item ${h.completed_on_selected_date ? 'done' : ''}">
+          <div>
+            <label style="display:flex;align-items:center;gap:7px;color:var(--text);font-weight:600;cursor:pointer;margin:0;font-size:0.8rem;">
+              <input type="checkbox" style="width:auto;" ${h.completed_on_selected_date ? 'checked' : ''} onchange="toggleHabit(${h.id})" />
+              ${h.title}
+            </label>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:1px;">
+              Рубрика: ${h.category} • Выполнено дней: <b>${h.total_completed_days}</b>
+            </div>
+          </div>
+          <button class="btn-sm" onclick="delHabit(${h.id})" title="Удалить">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function addHabit() {
+      const inp = document.getElementById('newHabitTitle');
+      if (!inp.value.trim()) return;
+      try {
+        const res = await api('/api/habits', 'POST', { title: inp.value, category: document.getElementById('newHabitCat').value });
+        inp.value = '';
+        toast(res.message);
+        loadDashboard(false);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function toggleHabit(id) {
+      try {
+        const res = await api('/api/habits/toggle', 'POST', { habit_id: id, log_date: selectedDate });
+        toast(res.message);
+        loadDashboard(false);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function delHabit(id) {
+      await api(`/api/habits/${id}`, 'DELETE');
+      loadDashboard(false);
+    }
+
+    async function drawTarot() {
+      const res = await api('/api/entertainment/tarot', 'POST', { selected_date: selectedDate });
+      const box = document.getElementById('funResultBox');
+      box.style.display = 'block';
+      box.innerHTML = `<strong>🃏 ${res.title}</strong><div style="font-size:0.8rem;margin-top:2px;">${res.text}</div><div style="font-size:0.7rem;color:var(--muted);margin-top:3px;">${res.note}</div>`;
+    }
+
+    async function rollDice() {
+      const res = await api('/api/entertainment/dice', 'POST', { selected_date: selectedDate });
+      const box = document.getElementById('funResultBox');
+      box.style.display = 'block';
+      box.innerHTML = `<strong>🎲 ${res.title}</strong><div style="font-size:0.8rem;margin-top:2px;">${res.text}</div>`;
+    }
+
+    function renderNews(news) {
+      document.getElementById('newsCountBadge').textContent = `Показано: ${news.items.length}`;
+      const weightsEntries = Object.entries(news.adaptation_weights || {});
+      const wText = weightsEntries.length
+        ? weightsEntries.map(([k, v]) => `${k}: ${v > 0 ? '+' + v : v}`).join(', ')
+        : 'пока нет оценок';
+      document.getElementById('adaptationSummary').innerHTML =
+        `Активные интересы: <b>${(news.active_interests || []).join(', ') || 'не выбраны'}</b> | Веса адаптации: <b>${wText}</b>`;
+
+      const errBox = document.getElementById('newsErrors');
+      if (news.source_errors && news.source_errors.length) {
+        errBox.innerHTML = `<div class="alert-err">⚠️ ${news.source_errors.join(' ')}</div>`;
+      } else {
+        errBox.innerHTML = '';
+      }
+
+      const cont = document.getElementById('newsContainer');
+      if (!news.items.length) {
+        cont.innerHTML = `<div class="alert-err">Не удалось загрузить новости ни из одного внешнего источника. Проверьте подключение к интернету и нажмите «Обновить новости».</div>`;
+        return;
+      }
+
+      cont.innerHTML = news.items.map(n => `
+        <div class="news-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <span class="pill">${n.category}</span>
+              <span style="font-size:0.7rem;color:var(--muted);">${n.source}</span>
+            </div>
+            <a href="${n.link}" target="_blank" rel="noopener noreferrer">${n.title}</a>
+          </div>
+          <div>
+            <div class="reason-tag">💡 Почему выбрано: ${n.reason}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+              <span style="font-size:0.7rem;color:var(--muted);">Рейтинг: <b>${n.score}</b></span>
+              <div style="display:flex;gap:4px;">
+                <button class="btn-sm ${n.user_vote === 'like' ? 'btn-green' : ''}" onclick='voteNews(${JSON.stringify(n.article_key)}, ${JSON.stringify(n.title)}, ${JSON.stringify(n.category)}, "like")'>👍 Интересно</button>
+                <button class="btn-sm ${n.user_vote === 'dislike' ? 'btn-amber' : ''}" onclick='voteNews(${JSON.stringify(n.article_key)}, ${JSON.stringify(n.title)}, ${JSON.stringify(n.category)}, "dislike")'>👎 Не интересно</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function voteNews(key, title, category, vote) {
+      const res = await api('/api/news/vote', 'POST', { article_key: key, title, category, vote });
+      toast(res.message);
+      loadDashboard(true);
+    }
+
+    async function resetAdaptation() {
+      const res = await api('/api/news/reset-adaptation', 'POST');
+      toast(res.message);
+      loadDashboard(true);
+    }
+
+    loadDashboard(true);
+  </script>
+</body>
+</html>
