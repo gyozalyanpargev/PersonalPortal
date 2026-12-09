@@ -14,22 +14,147 @@ AVAILABLE_INTERESTS = [
     "Культура",
     "Здоровье",
 ]
-
 NEWS_SOURCES = [
-    {"name": "Spaceflight News (Наука)", "url": "https://" + "api.spaceflightnewsapi.net/v4/articles/?limit=8", "type": "spaceflight", "default_cat": "Наука"},
-    {"name": "DEV Community (Технологии)", "url": "https://" + "dev.to/api/articles?per_page=8&top=1", "type": "devto", "default_cat": "Технологии"},
-    {"name": "Hacker News (Бизнес и IT)", "url": "https://" + "https://algolia.com", "type": "hn", "default_cat": "Бизнес"},
+    {
+        "name": "Spaceflight News (Наука)",
+        "url": "https://api.spaceflightnewsapi.net/v4/articles/?limit=8",
+        "type": "spaceflight",
+        "default_cat": "Наука",
+    },
+    {
+        "name": "DEV Community (Технологии)",
+        "url": "https://dev.to/api/articles?per_page=8&top=1",
+        "type": "devto",
+        "default_cat": "Технологии",
+    },
+    {
+        "name": "Hacker News (Бизнес и IT)",
+        "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=8",
+        "type": "hn",
+        "default_cat": "Бизнес",
+    },
+    {
+        "name": "ESPN (Спорт)",
+        "url": "https://www.espn.com/espn/rss/news",
+        "type": "rss",
+        "default_cat": "Спорт",
+    },
+   
+    {
+        "name": "BBC Culture",
+        "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+        "type": "rss",
+        "default_cat": "Культура",
+    },
+    {
+        "name": "BBC Health",
+        "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+        "type": "rss",
+        "default_cat": "Здоровье",
+    },
 ]
 
 CATEGORY_KEYWORDS = {
-    "Технологии": ["ии", "нейросет", "python", "код", "программ", "смартфон", "технолог", "робот", "данн", "api", "ai", "linux", "игр", "компьютер", "code", "dev", "software", "app"],
-    "Наука": ["учен", "космос", "физик", "исследован", "биол", "планет", "мозг", "открыт", "астроном", "климат", "квантов", "space", "nasa", "rocket", "orbit", "science", "moon", "mars"],
-    "Бизнес": ["рынок", "экономик", "банк", "финанс", "рубл", "доллар", "компан", "инвестиц", "бизнес", "стартап", "налог", "торгов", "market", "startup", "company", "ai", "billion", "fund"],
-    "Спорт": ["футбол", "хоккей", "матч", "чемпион", "спорт", "олимпи", "теннис", "турнир", "тренер", "лиг", "sport", "football", "game", "match", "championship"],
-    "Культура": ["кино", "фильм", "музык", "книг", "театр", "искусств", "музей", "выставк", "фестивал", "сериал", "movie", "music", "book", "art", "film"],
-    "Здоровье": ["здоров", "врач", "медицин", "сон", "питан", "витамин", "организм", "болезн", "профилактик", "трениров", "health", "sleep", "medical", "brain", "diet"],
+    "Технологии": [
+        "ии",
+        "нейросет",
+        "python",
+        "код",
+        "программ",
+        "смартфон",
+        "технолог",
+        "робот",
+        "данн",
+        "api",
+        "ai",
+        "linux",
+        "игр",
+        "software",
+        "computer",
+    ],
+    "Наука": [
+        "учен",
+        "космос",
+        "физик",
+        "исследован",
+        "биол",
+        "планет",
+        "мозг",
+        "открыт",
+        "астроном",
+        "климат",
+        "квантов",
+        "science",
+        "nasa",
+        "space",
+    ],
+    "Бизнес": [
+        "рынок",
+        "экономик",
+        "банк",
+        "финанс",
+        "рубл",
+        "доллар",
+        "компан",
+        "инвестиц",
+        "бизнес",
+        "стартап",
+        "налог",
+        "market",
+        "business",
+        "finance",
+    ],
+    "Спорт": [
+        "football",
+        "soccer",
+        "sport",
+        "match",
+        "league",
+        "champion",
+        "championship",
+        "team",
+        "player",
+        "coach",
+        "tournament",
+        "game",
+        "basketball",
+        "hockey",
+        "теннис",
+        "футбол",
+        "хоккей",
+        "матч",
+        "чемпион",
+        "олимпи",
+    ],
+    "Культура": [
+        "кино",
+        "фильм",
+        "музык",
+        "книг",
+        "театр",
+        "искусств",
+        "музей",
+        "выставк",
+        "фестивал",
+        "сериал",
+        "movie",
+        "music",
+        "culture",
+    ],
+    "Здоровье": [
+        "здоров",
+        "врач",
+        "медицин",
+        "сон",
+        "питан",
+        "витамин",
+        "организм",
+        "болезн",
+        "профилактик",
+        "health",
+        "medical",
+    ],
 }
-
 TAROT_DECK = [
     ("0. Шут", "Время лёгкого старта и смелых экспериментов. Отличный день, чтобы попробовать новую привычку без страха ошибиться."),
     ("I. Маг", "Все инструменты уже в ваших руках. Фокус на одной главной задаче даст быстрый и заметный результат."),
@@ -213,126 +338,238 @@ def _classify_category(title: str, default_cat: str) -> str:
 
 
 def fetch_real_news_items() -> tuple[list[dict], list[str]]:
+    import xml.etree.ElementTree as ET
+
     items: list[dict] = []
     errors: list[str] = []
+
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) PersonalPortal/1.0",
-        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 PersonalPortal/1.0",
+        "Accept": "application/json, application/rss+xml, application/xml, text/xml",
     }
 
-    with httpx.Client(timeout=7.0, follow_redirects=True, headers=headers) as client:
+    with httpx.Client(
+        timeout=7.0,
+        follow_redirects=True,
+        headers=headers,
+    ) as client:
         for src in NEWS_SOURCES:
             try:
-                resp = client.get(src["url"])
-                resp.raise_for_status()
-                data = resp.json()
+                response = client.get(src["url"])
+                response.raise_for_status()
 
-                if src["type"] == "spaceflight":
-                    for art in data.get("results", []):
-                        title = (art.get("title") or "").strip()
-                        link = (art.get("url") or "").strip()
-                        pub = (art.get("published_at") or "")[:10]
+                source_type = src["type"]
+
+                if source_type == "rss":
+                    root = ET.fromstring(response.content)
+
+                    for article in root.findall(".//item")[:15]:
+                        title = (article.findtext("title") or "").strip()
+                        link = (article.findtext("link") or "").strip()
+                        published = (
+                            article.findtext("pubDate") or ""
+                        ).strip()[:16]
+
                         if title and link:
                             items.append({
-                                "article_key": hashlib.md5(link.encode("utf-8")).hexdigest()[:16],
+                                "article_key": hashlib.md5(
+                                    link.encode("utf-8")
+                                ).hexdigest()[:16],
                                 "title": title,
                                 "link": link,
-                                "source": art.get("news_site") or src["name"],
-                                "published": pub or "Свежий выпуск",
-                                "category": _classify_category(title, src["default_cat"]),
+                                "source": src["name"],
+                                "published": published or "Свежий выпуск",
+                                "category": src.get("default_cat", "Спорт"),
                             })
 
-                elif src["type"] == "devto":
-                    for art in data:
-                        title = (art.get("title") or "").strip()
-                        link = (art.get("url") or "").strip()
-                        pub = (art.get("readable_publish_date") or "").strip()
+                elif source_type == "spaceflight":
+                    data = response.json()
+
+                    for article in data.get("results", []):
+                        title = (article.get("title") or "").strip()
+                        link = (article.get("url") or "").strip()
+
                         if title and link:
                             items.append({
-                                "article_key": hashlib.md5(link.encode("utf-8")).hexdigest()[:16],
+                                "article_key": hashlib.md5(
+                                    link.encode("utf-8")
+                                ).hexdigest()[:16],
+                                "title": title,
+                                "link": link,
+                                "source": (
+                                    article.get("news_site") or src["name"]
+                                ),
+                                "published": (
+                                    article.get("published_at") or ""
+                                )[:10] or "Свежий выпуск",
+                                "category": _classify_category(
+                                    title,
+                                    src["default_cat"],
+                                ),
+                            })
+
+                elif source_type == "devto":
+                    data = response.json()
+
+                    for article in data:
+                        title = (article.get("title") or "").strip()
+                        link = (article.get("url") or "").strip()
+
+                        if title and link:
+                            items.append({
+                                "article_key": hashlib.md5(
+                                    link.encode("utf-8")
+                                ).hexdigest()[:16],
                                 "title": title,
                                 "link": link,
                                 "source": "DEV.to",
-                                "published": pub or "Свежий выпуск",
-                                "category": _classify_category(title, src["default_cat"]),
+                                "published": (
+                                    article.get("readable_publish_date")
+                                    or "Свежий выпуск"
+                                ),
+                                "category": _classify_category(
+                                    title,
+                                    src["default_cat"],
+                                ),
                             })
 
-                elif src["type"] == "hn":
+                elif source_type == "hn":
+                    data = response.json()
+
                     for hit in data.get("hits", []):
                         title = (hit.get("title") or "").strip()
                         link = (hit.get("url") or "").strip()
+
                         if title and link:
                             items.append({
-                                "article_key": hashlib.md5(link.encode("utf-8")).hexdigest()[:16],
+                                "article_key": hashlib.md5(
+                                    link.encode("utf-8")
+                                ).hexdigest()[:16],
                                 "title": title,
                                 "link": link,
                                 "source": "Hacker News",
-                                "published": (hit.get("created_at") or "")[:10] or "Свежий выпуск",
-                                "category": _classify_category(title, src["default_cat"]),
+                                "published": (
+                                    hit.get("created_at") or ""
+                                )[:10] or "Свежий выпуск",
+                                "category": _classify_category(
+                                    title,
+                                    src["default_cat"],
+                                ),
                             })
+
+                elif source_type == "sports":
+                    data = response.json()
+
+                    for event in data.get("events") or []:
+                        title = (event.get("strEvent") or "").strip()
+                        link = (
+                            event.get("strVideo")
+                            or "https://www.thesportsdb.com/"
+                        ).strip()
+
+                        if title and link:
+                            items.append({
+                                "article_key": hashlib.md5(
+                                    link.encode("utf-8")
+                                ).hexdigest()[:16],
+                                "title": title,
+                                "link": link,
+                                "source": src["name"],
+                                "published": (
+                                    event.get("dateEvent")
+                                    or "Свежий выпуск"
+                                ),
+                                "category": "Спорт",
+                            })
+
+            except httpx.HTTPStatusError as exc:
+                  errors.append(
+                  f"Источник «{src['name']}» вернул HTTP "
+                  f"{exc.response.status_code}."
+            )
             except Exception as exc:
-                errors.append(f"Источник «{src['name']}» временно недоступен ({type(exc).__name__}).")
+                  errors.append(
+                  f"Источник «{src['name']}» временно недоступен "
+                  f"({type(exc).__name__}: {exc})."
+            )
 
     return items, errors
 
-
-
 def rank_news_for_user(db: Session, prof: UserProfile) -> dict:
     raw_items, source_errors = fetch_real_news_items()
-    interests: list[str] = json.loads(prof.interests_json or "[]")
-    weights: dict[str, float] = json.loads(prof.tag_weights_json or "{}")
-    age, zodiac = calculate_age_and_zodiac(prof.birth_date)
 
-    votes_map = {v.article_key: v.vote for v in db.query(NewsFeedback).all()}
+    interests = json.loads(prof.interests_json or "[]")
+    weights = json.loads(prof.tag_weights_json or "{}")
+    age, _ = calculate_age_and_zodiac(prof.birth_date)
+
+    votes = {
+        vote.article_key: vote.vote
+        for vote in db.query(NewsFeedback).all()
+    }
 
     ranked = []
+
     for item in raw_items:
-        score = 1.0
-        reasons = []
-        cat = item["category"]
+        category = item["category"]
 
-        if cat in interests:
-            score += 3.0
-            reasons.append(f"совпадает с интересом «{cat}» (+3.0)")
+        # В ленте остаются только выбранные пользователем категории.
+        if category not in interests:
+            continue
 
-        learned_w = float(weights.get(cat, 0.0))
-        if learned_w > 0:
-            score += learned_w
-            reasons.append(f"адаптация: вы лайкали рубрику «{cat}» (+{learned_w:.1f})")
-        elif learned_w < 0:
-            score += learned_w
-            reasons.append(f"адаптация: вы скрывали рубрику «{cat}» ({learned_w:.1f})")
+        score = 100.0
+        reasons = [
+            f"совпадает с выбранным интересом «{category}» (+100)"
+        ]
 
-        if age < 30 and cat in ("Технологии", "Наука"):
-            score += 0.5
-            reasons.append(f"возрастной профиль ({age} лет: тренды и технологии +0.5)")
-        elif age >= 30 and cat in ("Бизнес", "Здоровье"):
-            score += 0.5
-            reasons.append(f"возрастной профиль ({age} лет: экономика и здоровье +0.5)")
+        learned_weight = float(weights.get(category, 0.0))
+        score += learned_weight * 10.0
 
-        user_vote = votes_map.get(item["article_key"])
-        if user_vote == "like":
-            score += 1.5
-            reasons.append("отмечено вами как «Интересно» (+1.5)")
-        elif user_vote == "dislike":
-            score -= 5.0
-            reasons.append("отмечено вами как «Не интересно» (-5.0)")
+        if learned_weight > 0:
+            reasons.append(
+                f"адаптация рубрики «{category}»: "
+                f"+{learned_weight * 10:.1f}"
+            )
+        elif learned_weight < 0:
+            reasons.append(
+                f"адаптация рубрики «{category}»: "
+                f"{learned_weight * 10:.1f}"
+            )
 
-        if not reasons:
-            reasons.append("общая лента актуальных новостей (базовый вес 1.0)")
+        if age < 30 and category in ("Технологии", "Наука"):
+            score += 5.0
+            reasons.append("возрастной профиль: технологии и наука (+5)")
+        elif age >= 30 and category in ("Бизнес", "Здоровье"):
+            score += 5.0
+            reasons.append("возрастной профиль: бизнес и здоровье (+5)")
+
+        vote = votes.get(item["article_key"])
+
+        if vote == "like":
+            score += 50.0
+            reasons.append("отмечено как «Интересно» (+50)")
+        elif vote == "dislike":
+            score -= 50.0
+            reasons.append("отмечено как «Не интересно» (-50)")
 
         ranked.append({
             **item,
             "score": round(score, 2),
             "reason": "; ".join(reasons),
-            "user_vote": user_vote,
+            "user_vote": vote,
         })
 
-    ranked.sort(key=lambda x: x["score"], reverse=True)
+    ranked.sort(
+        key=lambda item: (
+            -interests.index(item["category"]),
+            item["score"],
+        ),
+        reverse=True,
+    )
+
     return {
         "items": ranked[:15],
         "source_errors": source_errors,
-        "all_sources_failed": len(raw_items) == 0,
+        "all_sources_failed": len(ranked) == 0,
         "adaptation_weights": weights,
         "active_interests": interests,
     }
