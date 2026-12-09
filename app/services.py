@@ -511,45 +511,42 @@ def rank_news_for_user(db: Session, prof: UserProfile) -> dict:
 
     for item in raw_items:
         category = item["category"]
+        score = 1.0
+        reasons = []
 
-        # В ленте остаются только выбранные пользователем категории.
-        if category not in interests:
-            continue
-
-        score = 100.0
-        reasons = [
-            f"совпадает с выбранным интересом «{category}» (+100)"
-        ]
+        if category in interests:
+            score += 3.0
+            reasons.append(
+                f"совпадает с выбранным интересом «{category}» (+3)"
+            )
 
         learned_weight = float(weights.get(category, 0.0))
-        score += learned_weight * 10.0
 
-        if learned_weight > 0:
+        if learned_weight:
+            score += learned_weight
             reasons.append(
-                f"адаптация рубрики «{category}»: "
-                f"+{learned_weight * 10:.1f}"
-            )
-        elif learned_weight < 0:
-            reasons.append(
-                f"адаптация рубрики «{category}»: "
-                f"{learned_weight * 10:.1f}"
+                f"адаптация рубрики «{category}» "
+                f"({learned_weight:+.1f})"
             )
 
         if age < 30 and category in ("Технологии", "Наука"):
-            score += 5.0
-            reasons.append("возрастной профиль: технологии и наука (+5)")
+            score += 0.5
+            reasons.append("возрастной профиль: технологии и наука (+0.5)")
         elif age >= 30 and category in ("Бизнес", "Здоровье"):
-            score += 5.0
-            reasons.append("возрастной профиль: бизнес и здоровье (+5)")
+            score += 0.5
+            reasons.append("возрастной профиль: бизнес и здоровье (+0.5)")
 
         vote = votes.get(item["article_key"])
 
         if vote == "like":
-            score += 50.0
-            reasons.append("отмечено как «Интересно» (+50)")
+            score += 1.5
+            reasons.append("отмечено вами как «Интересно» (+1.5)")
         elif vote == "dislike":
-            score -= 50.0
-            reasons.append("отмечено как «Не интересно» (-50)")
+            score -= 5.0
+            reasons.append("отмечено вами как «Не интересно» (-5.0)")
+
+        if not reasons:
+            reasons.append("общая лента новостей")
 
         ranked.append({
             **item,
@@ -558,22 +555,20 @@ def rank_news_for_user(db: Session, prof: UserProfile) -> dict:
             "user_vote": vote,
         })
 
+    # Сортируем только по итоговому рейтингу.
+    # Поэтому лайки могут поднять другую тему выше выбранной.
     ranked.sort(
-        key=lambda item: (
-            -interests.index(item["category"]),
-            item["score"],
-        ),
+        key=lambda news_item: news_item["score"],
         reverse=True,
     )
 
     return {
         "items": ranked[:15],
         "source_errors": source_errors,
-        "all_sources_failed": len(ranked) == 0,
+        "all_sources_failed": len(raw_items) == 0,
         "adaptation_weights": weights,
         "active_interests": interests,
     }
-
 
 def apply_news_vote(db: Session, prof: UserProfile, article_key: str, title: str, category: str, vote: str) -> None:
     if vote not in ("like", "dislike"):
